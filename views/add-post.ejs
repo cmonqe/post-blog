@@ -1,0 +1,41 @@
+<%#
+    views/add-post.ejs - сторінка створення нового поста (адреса /add-post).
+    Сама форма (поля заголовка, тексту й підпису) лежить
+    в окремому шматку partials/post-fields.ejs, бо вона однакова
+    для створення і для редагування.
+    %>
+<!DOCTYPE html>
+<html lang="uk">
+  <%- include('partials/head', { pageTitle: 'Новий пост | Post Blog' }) %>
+  <body>
+    <%# .sheet - «аркуш ватману», на якому лежить уся сторінка %>
+    <div class="sheet">
+      <%- include('partials/header') %>
+
+      <main id="content" class="sheet-inner compose">
+        <h1 class="page-title">Новий пост</h1>
+        <div class="baseline" aria-hidden="true"></div>
+
+        <%# Сітка: зліва форма, справа живе прев’ю (на вузьких екранах прев’ю ховається) %>
+        <div class="compose-grid">
+          <%# method="POST" - дані форми летять на сервер, у контролер addPost %>
+          <form action="/add-post" method="POST" data-compose novalidate>
+            <%# Картка-аркуш з рваним краєм і скотчем, усередині поля форми %>
+            <div class="compose-card">
+              <span class="tape" aria-hidden="true"></span>
+              <%- include('partials/post-fields', { post, errors }) %>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit">Опублікувати</button>
+              <a class="pencil" href="/posts">Скасувати</a>
+            </div>
+          </form>
+
+          <%- include('partials/preview', { post }) %>
+        </div>
+      </main>
+
+      <%- include('partials/footer') %>
+    </div>
+  </body>
+</html>

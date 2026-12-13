@@ -1,0 +1,73 @@
+<%#
+    views/index.ejs - ГОЛОВНА сторінка (адреса /).
+    Контролер getHome передає сюди:
+      latest - масив з 4 найновіших постів;
+      total  - скільки всього постів у базі.
+    include('partials/...') вставляє спільні шматки сторінки
+    (head, шапку, футер), щоб не повторювати їх у кожному файлі.
+    %>
+<!DOCTYPE html>
+<html lang="uk">
+  <%- include('partials/head', { pageTitle: 'Post Blog — стінгазета для всіх' }) %>
+  <body>
+    <div class="sheet">
+      <%- include('partials/header') %>
+
+      <main id="content">
+        <%# Верхня смуга: великий заголовок і зелена наліпка %>
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <%# Заголовок розбиваємо на окремі літери (span), щоб кожна «падала»
+                з невеликою затримкою. --i - порядковий номер літери для CSS.
+                aria-label дає екранним читалкам цілий текст, а не окремі літери. %>
+            <% let n = 0; %>
+            <h1 id="hero-title" aria-label="Думки на стіні"><% 'Думки на стіні'.split(' ').forEach((word, w) => { %><span class="word" aria-hidden="true"><% word.split('').forEach((ch) => { %><span style="--i: <%= n++ %>"><%= ch %></span><% }) %></span><%= w < 2 ? ' ' : '' %><% }) %></h1>
+            <p>Стінгазета, на яку кожен може наклеїти свій пост. Без реєстрації: заголовок, кілька рядків, підпис.</p>
+          </div>
+
+          <%# Наліпка-запрошення написати пост %>
+          <aside class="note" aria-labelledby="note-title">
+            <span class="tape" aria-hidden="true"></span>
+            <%# Напис «від руки»: кожне слово - окремий span.
+                --start - коли слово почне писатися (у літерах від початку),
+                --len - довжина слова, від неї залежить, скільки воно пишеться. %>
+            <% let at = 0; %>
+            <h2 id="note-title" class="handwritten" aria-label="Тут місце для вашого поста"><% 'Тут місце для вашого поста'.split(' ').forEach((word, w) => { %><span aria-hidden="true" style="--start: <%= at %>; --len: <%= word.length %>"><%= word %></span><% at += word.length + 2; %><%= w < 4 ? ' ' : '' %><% }) %></h2>
+            <%# Намальована стрілка до кнопки: дуга і наконечник, обидва «домальовуються» в CSS %>
+            <svg class="doodle" viewBox="0 0 64 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M14 4C4 18 6 38 26 46C34 49 44 48 54 44"/><path pathLength="1" d="M44 42.5L54 44 47.8 51.8"/></svg>
+            <a class="btn" href="/add-post">Написати пост</a>
+          </aside>
+        </section>
+
+        <%# Останні пости %>
+        <section class="latest sheet-inner" aria-labelledby="latest-title">
+          <div class="section-head">
+            <h2 id="latest-title">Останні пости</h2>
+            <%# postsWord дає правильне слово: 1 пост, 2 пости, 5 постів %>
+            <span class="tape-label"><%= total %> <%= postsWord(total) %> на стіні</span>
+            <% if (total > 0) { %><a class="pencil section-link" href="/posts">Усі пости</a><% } %>
+          </div>
+          <div class="baseline" aria-hidden="true"></div>
+
+          <%# Якщо пости є - показуємо їх рядком, інакше напис «Стіна поки порожня» %>
+          <% if (total > 0) { %>
+            <div class="row">
+              <% latest.forEach((post, i) => { %>
+                <%# Одна вирізка-пост; i - номер для черговості анімації %>
+                <%- include('partials/clipping', { post, i }) %>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <div class="blank">
+              <h2>Стіна поки порожня</h2>
+              <p>Наклейте перший пост: заголовок, кілька рядків і підпис.</p>
+            </div>
+          <% } %>
+        </section>
+      </main>
+
+      <%- include('partials/write-bar') %>
+      <%- include('partials/footer') %>
+    </div>
+  </body>
+</html>

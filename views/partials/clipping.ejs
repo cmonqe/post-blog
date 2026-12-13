@@ -1,0 +1,81 @@
+<%#
+    partials/clipping.ejs - ОДИН пост у вигляді газетної вирізки.
+    Використовується на головній, на сторінці всіх постів
+    і на окремій сторінці поста.
+    Параметри:
+      post        - сам пост з бази;
+      i           - номер (для затримки анімації появи);
+      stateClass  - 'is-pasted' / 'is-retaped' / '' (необов'язковий);
+      withActions - показати кнопки «Редагувати» і «Видалити»;
+      as          - яким тегом бути: 'article' або 'li' у списку;
+      full        - окрема сторінка: заголовок h1 і весь текст без обрізання.
+    typeof ... !== 'undefined' - перевірка, чи параметр передали.
+    %>
+<%
+  // Чи редагували пост (функція з app.js)
+  let edited = wasEdited(post);
+  let state = typeof stateClass !== 'undefined' ? stateClass : '';
+  let tag = typeof as !== 'undefined' ? as : 'article';
+  let isFull = typeof full !== 'undefined' && full;
+  // Вигляд паперу за довжиною: наліпка, звичайна вирізка або аркуш у лінійку (app.js)
+  let kind = paperKind(post);
+  // На стіні довгий текст обрізається, а повний - на сторінці поста
+  let clamp = kind === 'is-lined' && !isFull;
+  let id = String(post._id);
+  let ago = timeAgo(post.createdAt);
+  let likes = post.likes || 0;
+  // Ім'я для плавного переходу: вирізка «переїжджає» на нове місце між сторінками.
+  // Щойно наклеєний/переклеєний пост має своє ім'я post-card (див. style.css).
+  let vtName = state ? '' : `view-transition-name: post-${id};`;
+%>
+<<%= tag %> class="clipping <%= kind %> <%= isFull ? 'single-card' : '' %> <%= state %>" style="--i: <%= i %>; <%= vtName %>">
+  <%# Наліпка тримається сама, скотч їй не потрібен %>
+  <% if (kind !== 'is-sticker') { %><span class="tape" aria-hidden="true"></span><% } %>
+  <%# Відредагований пост має другу смужку скотчу %>
+  <% if (edited) { %><span class="tape second" aria-hidden="true"></span><% } %>
+
+  <%# Заголовок - посилання на окрему сторінку поста %>
+  <% if (isFull) { %>
+    <h1><%= post.title %></h1>
+  <% } else { %>
+    <h2><a class="title-link" href="/posts/<%= id %>"><%= post.title %></a></h2>
+  <% } %>
+
+  <% if (post.description) { %>
+    <p class="description<%= clamp ? ' is-clamped' : '' %>"><%= post.description %></p>
+    <% if (clamp) { %><a class="pencil read-more" href="/posts/<%= id %>">Читати далі</a><% } %>
+  <% } %>
+
+  <div class="clipping-foot">
+    <%# Підпис: автор від руки (клік - усі пости цього автора), дата, «скільки часу тому»
+        і позначка для нового/зміненого поста %>
+    <p class="signature">
+      <a class="hand author-link" href="/posts?author=<%= encodeURIComponent(post.author) %>" title="Усі пости автора"><%= post.author %></a>
+      <% if (post.createdAt) { %>
+        <time datetime="<%= new Date(post.createdAt).toISOString() %>"><%= formatDate(post.createdAt) %><%= edited ? ', виправлено' : '' %></time>
+        <% if (ago) { %><span class="ago"><%= ago %></span><% } %>
+      <% } %>
+      <% if (state === 'is-pasted') { %><span class="fresh">щойно наклеєно</span><% } else if (state === 'is-retaped') { %><span class="fresh">щойно переклеєно</span><% } %>
+    </p>
+
+    <div class="actions-row">
+      <%# Лайк: звичайна форма POST (працює і без JavaScript).
+          wall.js відправляє її без перезавантаження і запам'ятовує лайк у браузері. %>
+      <form class="like-form" action="/posts/<%= id %>/like" method="POST" data-like="<%= id %>">
+        <input type="hidden" name="undo" value="0" />
+        <button class="chip like" type="submit" aria-pressed="false" aria-label="Подобається, <%= likes %>">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>
+          <span class="like-count" aria-hidden="true"><%= likes %></span>
+        </button>
+      </form>
+      <%# Кнопки дій. Видалення - це форма з POST, бо посилання не може змінювати дані.
+          data-peel - за цим атрибутом wall.js відкриває вікно підтвердження й анімацію. %>
+      <% if (typeof withActions !== 'undefined' && withActions) { %>
+        <a class="chip" href="/edit-post/<%= id %>">Редагувати</a>
+        <form action="/delete-post/<%= id %>" method="POST" data-peel>
+          <button class="chip danger" type="submit">Видалити</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</<%= tag %>>

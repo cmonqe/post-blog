@@ -1,0 +1,24 @@
+<%#
+    views/post.ejs - окрема сторінка одного поста (адреса /posts/:id).
+    Контролер getPost передає сюди post.
+    Вирізка та сама (partials/clipping.ejs), але з full: true -
+    великий заголовок і весь текст без обрізання.
+    %>
+<!DOCTYPE html>
+<html lang="uk">
+  <%- include('partials/head', { pageTitle: post.title + ' | Post Blog' }) %>
+  <body>
+    <div class="sheet">
+      <%- include('partials/header') %>
+
+      <main id="content" class="sheet-inner single">
+        <a class="pencil back-link" href="/posts">До всіх постів</a>
+        <%- include('partials/clipping', { post, i: 0, withActions: true, full: true }) %>
+      </main>
+
+      <%- include('partials/peel-dialog') %>
+      <%- include('partials/write-bar') %>
+      <%- include('partials/footer') %>
+    </div>
+  </body>
+</html>

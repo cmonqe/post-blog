@@ -1,0 +1,17 @@
+<%#
+    partials/peel-dialog.ejs - вікно «Відклеїти цей пост?».
+    Замінює сіре системне confirm(). Відкриває його wall.js
+    (showModal), а method="dialog" закриває вікно й запам'ятовує,
+    яку кнопку натиснули (value="yes" або "no").
+    %>
+<dialog class="peel-dialog" aria-labelledby="peel-title" aria-describedby="peel-text">
+  <div class="dialog-card">
+    <span class="tape" aria-hidden="true"></span>
+    <h2 id="peel-title">Відклеїти цей пост?</h2>
+    <p id="peel-text">Його не можна буде повернути на стіну.</p>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn btn-danger" type="submit" value="yes">Видалити</button>
+      <button class="chip" type="submit" value="no" autofocus>Залишити</button>
+    </form>
+  </div>
+</dialog>

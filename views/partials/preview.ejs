@@ -1,0 +1,20 @@
+<%#
+    partials/preview.ejs - живе прев'ю поста біля форми.
+    Показує, як пост виглядатиме на стіні. Поки людина пише,
+    wall.js переносить текст з полів у елементи з data-preview.
+    aria-hidden: для екранних читалок це повтор полів форми.
+    %>
+<aside class="preview" aria-hidden="true">
+  <p class="preview-label">Так пост виглядатиме на стіні</p>
+  <article class="clipping preview-card">
+    <span class="tape"></span>
+    <h2 data-preview="title" data-empty="Заголовок поста" class="<%= post.title ? '' : 'is-empty' %>"><%= post.title || 'Заголовок поста' %></h2>
+    <p class="description<%= post.description ? '' : ' is-empty' %>" data-preview="description" data-empty="Тут з’явиться ваш текст."><%= post.description || 'Тут з’явиться ваш текст.' %></p>
+    <div class="clipping-foot">
+      <p class="signature">
+        <span class="hand<%= post.author ? '' : ' is-empty' %>" data-preview="author" data-empty="Ваш підпис"><%= post.author || 'Ваш підпис' %></span>
+        <time><%= formatDate(post.createdAt || new Date()) %></time>
+      </p>
+    </div>
+  </article>
+</aside>

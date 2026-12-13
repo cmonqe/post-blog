@@ -1,0 +1,56 @@
+<%#
+    views/posts.ejs - сторінка ВСІХ постів (адреса /posts).
+    Контролер getPosts передає:
+      posts   - усі пости, найновіші зверху;
+      pasted  - id щойно створеного поста (або null);
+      retaped - id щойно відредагованого поста (або null);
+      author  - ім'я автора, якщо стіну відфільтровано (або '').
+    %>
+<!DOCTYPE html>
+<html lang="uk">
+  <%- include('partials/head', { pageTitle: 'Усі пости | Post Blog' }) %>
+  <body>
+    <div class="sheet">
+      <%- include('partials/header') %>
+
+      <main id="content" class="sheet-inner">
+        <div class="wall-head">
+          <%# Якщо відкрито з ?author=..., показуємо пости одного автора і посилання на всі %>
+          <% if (author) { %>
+            <h1 class="page-title">Пости: <span class="hand page-author"><%= author %></span></h1>
+            <span class="tape-label"><%= posts.length %> <%= postsWord(posts.length) %> цього автора</span>
+            <a class="pencil section-link" href="/posts">Усі пости</a>
+          <% } else { %>
+            <h1 class="page-title">Усі пости</h1>
+            <span class="tape-label"><%= posts.length %> <%= postsWord(posts.length) %>, найновіші зверху</span>
+          <% } %>
+        </div>
+        <div class="baseline" aria-hidden="true"></div>
+
+        <% if (posts.length > 0) { %>
+          <ul class="wall">
+            <%# Для кожного поста визначаємо стан: щойно наклеєний (новий),
+                 щойно переклеєний (змінений) або звичайний.
+                 Math.min(i, 8) - щоб пости далеко внизу не чекали надто довго на появу. %>
+            <% posts.forEach((post, i) => {
+                 let id = String(post._id);
+                 let stateClass = id === pasted ? 'is-pasted' : id === retaped ? 'is-retaped' : ''; %>
+              <%- include('partials/clipping', { post, i: Math.min(i, 8), stateClass, withActions: true, as: 'li' }) %>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <%# Порожній стан, коли постів ще немає %>
+          <div class="blank">
+            <h2>Стіна поки порожня</h2>
+            <p>Наклейте перший пост: заголовок, кілька рядків і підпис.</p>
+            <a class="btn" href="/add-post">Написати пост</a>
+          </div>
+        <% } %>
+      </main>
+
+      <%- include('partials/peel-dialog') %>
+      <%- include('partials/write-bar') %>
+      <%- include('partials/footer') %>
+    </div>
+  </body>
+</html>

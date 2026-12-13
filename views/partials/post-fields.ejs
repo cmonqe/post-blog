@@ -1,0 +1,49 @@
+<%#
+    partials/post-fields.ejs - поля форми поста.
+    Спільні для створення і редагування.
+    post.title || '' - якщо поле вже має значення (редагування
+    або повтор після помилки), воно підставляється у форму.
+    name="..." - під цим ім'ям значення прийде в req.body на сервері.
+    errors - підказки від сервера для порожніх полів, напр. { title: '...' }.
+    Лічильник символів і перевірку до відправки оживляє public/js/wall.js;
+    без JavaScript форму перевіряє сервер.
+    %>
+<% let errs = (typeof errors !== 'undefined' && errors) || {}; %>
+
+<div class="field<%= errs.title ? ' has-error' : '' %>">
+  <div class="field-head">
+    <label for="title">Заголовок</label>
+    <span class="counter" data-counter-for="title" aria-hidden="true"><%= (post.title || '').length %> / 120</span>
+  </div>
+  <div class="line-field">
+    <input id="title" name="title" type="text" maxlength="120"
+           placeholder="Про що ваш пост?"
+           value="<%= post.title || '' %>" required
+           aria-describedby="title-error" <%- errs.title ? 'aria-invalid="true"' : '' %> />
+  </div>
+  <p class="field-error" id="title-error"><%= errs.title || '' %></p>
+</div>
+
+<div class="field<%= errs.description ? ' has-error' : '' %>">
+  <div class="field-head">
+    <label for="description">Текст</label>
+  </div>
+  <textarea id="description" name="description"
+            placeholder="Напишіть кілька рядків…"
+            required aria-describedby="description-error" <%- errs.description ? 'aria-invalid="true"' : '' %>><%= post.description || '' %></textarea>
+  <p class="field-error" id="description-error"><%= errs.description || '' %></p>
+</div>
+
+<div class="field signature-field<%= errs.author ? ' has-error' : '' %>">
+  <div class="field-head">
+    <label for="author">Підпис</label>
+    <span class="counter" data-counter-for="author" aria-hidden="true"><%= (post.author || '').length %> / 60</span>
+  </div>
+  <div class="line-field">
+    <input id="author" name="author" type="text" maxlength="60"
+           placeholder="Ваше ім’я" autocomplete="name"
+           value="<%= post.author || '' %>" required
+           aria-describedby="author-error" <%- errs.author ? 'aria-invalid="true"' : '' %> />
+  </div>
+  <p class="field-error" id="author-error"><%= errs.author || '' %></p>
+</div>

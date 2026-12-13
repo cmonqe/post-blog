@@ -1,0 +1,26 @@
+<%#
+    views/error.ejs - сторінка помилки (404 «не знайдено» або 500).
+    Отримує з app.js чи контролера дві змінні: title і message.
+    %>
+<!DOCTYPE html>
+<html lang="uk">
+  <%- include('partials/head', { pageTitle: title + ' | Post Blog' }) %>
+  <body>
+    <div class="sheet">
+      <%- include('partials/header') %>
+
+      <main id="content" class="sheet-inner lost">
+        <%# Помилка - вирізка, що відклеїлась і висить на одному куті скотчу %>
+        <div class="clipping hanging">
+          <span class="tape" aria-hidden="true"></span>
+          <h1><%= title %></h1>
+          <p><%= message %></p>
+          <a class="btn" href="/posts">До всіх постів</a>
+        </div>
+      </main>
+
+      <%- include('partials/write-bar') %>
+      <%- include('partials/footer') %>
+    </div>
+  </body>
+</html>

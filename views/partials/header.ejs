@@ -1,0 +1,16 @@
+<%#
+    partials/header.ejs - шапка з логотипом і меню.
+    active (з контролера) показує, яка сторінка відкрита;
+    aria-current="page" підсвічує поточний пункт меню.
+    %>
+<% let current = typeof active !== 'undefined' ? active : ''; %>
+<%# Невидиме посилання для клавіатури: Tab → одразу до вмісту %>
+<a class="skip-link" href="#content">Перейти до вмісту</a>
+<header class="site-header">
+  <a class="logo" href="/">Post Blog</a>
+  <nav class="site-nav" aria-label="Головне меню">
+    <a class="pencil" href="/" <%- current === 'home' ? 'aria-current="page"' : '' %>>Головна</a>
+    <a class="pencil" href="/posts" <%- current === 'posts' ? 'aria-current="page"' : '' %>>Усі пости</a>
+    <a class="btn btn-small" href="/add-post" <%- current === 'add' ? 'aria-current="page"' : '' %>>Написати пост</a>
+  </nav>
+</header>

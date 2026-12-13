@@ -1,0 +1,50 @@
+<%#
+    partials/head.ejs - блок <head> для всіх сторінок:
+    кодування, назва вкладки, шрифти Google, стилі та скрипти.
+    pageTitle передає кожна сторінка під час include.
+    %>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= pageTitle %></title>
+  <meta name="description" content="Post Blog — стінгазета, на яку кожен може наклеїти свій пост без реєстрації." />
+  <meta name="theme-color" content="#1e7a46" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e1c14" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <%# Шрифти: Dela Gothic One (заголовки), Commissioner (текст), Caveat (від руки) %>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Commissioner:wght@400;500;600;700&family=Dela+Gothic+One&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/style.css" />
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var go = function () { root.classList.add('ready'); };
+      root.classList.add('js');
+
+      // Повна поява сайту грає, коли людина заходить на сайт (або оновлює сторінку).
+      // Під час переходів між сторінками сайту її замінює плавний перехід (View Transitions),
+      // тому додаємо клас returning, який вимикає повтор появи.
+      var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+      var type = nav ? nav.type : 'navigate';
+      var fromSite = document.referrer.indexOf(location.origin + '/') === 0;
+      if (type === 'back_forward' || (type === 'navigate' && fromSite)) root.classList.add('returning');
+
+      // Якщо сторінка відкрилась через плавний перехід, позначаємо це класом vt:
+      // тоді новий пост не «ляскає», бо його вже переніс сам перехід.
+      window.addEventListener('pagereveal', function (event) {
+        if (event.viewTransition) root.classList.add('vt');
+      });
+
+      // Поява сайту чекає на шрифти, щоб літери не «стрибали» з запасного шрифту.
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+      else go();
+      setTimeout(go, 1200);
+    })();
+  </script>
+  <%# defer - скрипт виконається після завантаження сторінки %>
+  <script src="/js/wall.js" defer></script>
+</head>
